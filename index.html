@@ -73,6 +73,9 @@
   .howrow .ic{ flex:0 0 34px; height:34px; border-radius:10px; display:grid; place-items:center; background:rgba(126,220,255,.08); border:1px solid rgba(126,220,255,.16); }
   .howrow .ic svg{ width:19px; height:19px; }
   .btnrow{ display:flex; gap:11px; flex-wrap:wrap; justify-content:center; margin-top:4px; }
+  .xSq{ display:none; flex:none; width:56px; align-self:stretch; place-items:center; border-radius:10px; background:#000; color:#fff; border:1px solid rgba(255,255,255,.25); cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  #overlay.result .xSq{ display:grid; }
+  .xSq svg{ width:44%; height:44%; fill:currentColor; stroke:none; }
   .start{ font-family:"DotGothic16",sans-serif; letter-spacing:2px; font-size:19px; color:#06140c; cursor:pointer; padding:16px 46px; border:none; border-radius:10px;
     background:linear-gradient(180deg,#9af0bb,#54c982); box-shadow:0 16px 32px -10px rgba(84,201,130,.7), inset 0 1px 0 #ffffffb8; transition:transform .06s,filter .12s; }
   .start:hover{ filter:brightness(1.06); } .start:active{ transform:translateY(2px); }
@@ -137,7 +140,7 @@
     <div class="coinline" id="coinLine"></div>
     <div class="skins" id="skinRow"></div>
   </div>
-  <div class="btnrow"><button class="start" id="startBtn">スタート</button></div>
+  <div class="btnrow"><button class="start" id="startBtn">スタート</button><a id="bX" class="xSq" target="_blank" rel="noopener" aria-label="Xでポスト"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a></div>
 </div></div>
 
 <script>
@@ -497,9 +500,9 @@ function endGame(m,best){ if(window.TM)TM.end(m,false); ovEl.classList.add('resu
   resTitleEl.style.display='block'; resSubEl.style.display='block'; resTitleEl.textContent=m+' m';
   const pct=save.best>0?Math.min(100,m/save.best*100):100;
   resSubEl.innerHTML=(best?'<b style="color:#ffd76a">★ ベスト更新！</b>':('ベスト '+save.best+' m'))+'<div class="bar"><div class="barfill" style="width:'+pct+'%"></div></div>'+(comboBest>=4?('<div style="color:#ffd24a;margin-top:6px;font-size:12px">最高コンボ x'+comboBest+'</div>'):'')+(runCoins>0?('<div style="color:#ffd24a;margin-top:5px;font-size:13px">＋'+runCoins+' コイン</div>'):'');
-  if(best)sfxBest(); startBtn.textContent='もう一度'; homeBtn.style.display='';
+  if(best)sfxBest(); startBtn.textContent='もう一度'; homeBtn.style.display=''; document.getElementById('bX').href='https://x.com/intent/post?text='+encodeURIComponent('えがけ！トランポリンで '+m+' m 登った！ #DrawBounce')+'&url='+encodeURIComponent('https://tom3games.com/play/draw-bounce/');
 }
-startBtn.onclick=startGame; homeBtn.onclick=showHome;
+startBtn.onclick=startGame; homeBtn.onclick=showHome; document.getElementById('bX').onclick=()=>{ if(window.TM)TM.share('x') };
 document.getElementById('icDraw').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h13" stroke="#7edcff" stroke-width="2.2"/><path d="M5 22h11" stroke="#4f7fa6" stroke-width="2"/><path d="M15 5l3 3-8 8-3 0 0-3z" stroke="#cfe8ff" stroke-width="1.6"/></svg>';
 document.getElementById('icUp').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#7be0a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="M6 11l6-6 6 6"/></svg>';
 document.getElementById('icSpike').innerHTML='<svg viewBox="0 0 24 24" fill="#ff7f93" stroke="none"><path d="M3 20l4-12 4 12zM13 20l4-12 4 12z"/></svg>';
@@ -514,7 +517,7 @@ if(document.fonts&&document.fonts.load){ document.fonts.load('30px "Press Start 
 fitCanvas(); checkRotate(); showHome(); loop(); window.__jsUp=true; window.__dbReady=true;
 </script>
 <script src="tm.js?v=2" data-game="draw-bounce"></script>
-<script src="support.js?v=4" data-again="startBtn" data-ja="アイス" data-en="an ice cream"></script>
+<script src="support.js?v=5" data-again="startBtn" data-ja="アイス" data-en="an ice cream"></script>
 <script src="app.js?v=1" data-url="https://apps.apple.com/jp/app/id6787810613" data-again="startBtn"></script>
 </body>
 </html>
