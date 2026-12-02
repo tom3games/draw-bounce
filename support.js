@@ -31,6 +31,8 @@
   var script = document.currentScript
   var ja = '作者に' + script.getAttribute('data-ja') + 'をおごる'
   var en = 'Buy the dev ' + script.getAttribute('data-en')
+  // 韓国語（2026-12-02）。data-ko が無いゲームは「応援する」だけにする
+  var ko = script.getAttribute('data-ko') ? '개발자에게 ' + script.getAttribute('data-ko') + ' 사 주기' : '개발자 응원하기'
   // 写しで足した: data-again で置き場所のボタン id、data-lang="html" で言語を <html lang> から決める（英字ボタンのゲーム用）
   var again = document.getElementById(script.getAttribute('data-again') || 'bAgain') || document.getElementById('btnAgain')
   var byHtml = script.getAttribute('data-lang') === 'html'
@@ -63,9 +65,10 @@
   }
 
   function setText() {
-    var jp = byHtml ? document.documentElement.lang === 'ja' : (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim())
-    label.textContent = jp ? ja : en
-    home.textContent = jp ? 'ひまつぶし横丁へ戻る' : 'Back to Himatsubushi Yokocho'
+    var kr = /[\uac00-\ud7a3]/.test(again.textContent)
+    var jp = !kr && (byHtml ? document.documentElement.lang === 'ja' : (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim()))
+    label.textContent = kr ? ko : jp ? ja : en
+    home.textContent = kr ? '히마츠부시 요코초로 돌아가기' : jp ? 'ひまつぶし横丁へ戻る' : 'Back to Himatsubushi Yokocho'
   }
   setText()
   new MutationObserver(setText).observe(again, { childList: true, characterData: true, subtree: true })

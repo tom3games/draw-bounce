@@ -2,7 +2,7 @@ import './mute-auto.mjs'
 import { chromium, webkit } from 'playwright'
 import { serve } from './server.mjs'
 const [,, GAME = 'draw-bounce', BR = 'chromium,webkit', VPS = '360x640,390x844,430x932'] = process.argv
-const PORT = 6900 + Math.floor(Math.random() * 90)
+const PORT = +process.env.VPORT || 6900 + Math.floor(Math.random() * 90)
 const srv = await serve(PORT)
 const base = s => `http://localhost:${PORT}/play/${s}/`
 const SHOT = new URL('./shots/', import.meta.url).pathname; (await import('node:fs')).mkdirSync(SHOT, { recursive: true })

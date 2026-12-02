@@ -24,6 +24,7 @@
 <meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<script>try{var __q=new URLSearchParams(location.search).get("lang");var __l=__q==="ko"||__q==="ja"?__q:(localStorage.getItem("db_lang")||((navigator.language||"ja").toLowerCase().indexOf("ko")===0?"ko":"ja"));if(__l==="ko"){var __k=document.createElement("link");__k.rel="stylesheet";__k.href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@700;900&display=swap";document.head.appendChild(__k)}}catch(e){}</script>
 <style>
   :root{ --bg:#0c1020; --tx:#f2f8ff; --tx2:#a9bdd8; --c1:#7edcff; --c2:#ffd76a; --acc:#7be0a0;
     --glass:linear-gradient(180deg,rgba(16,24,46,.9),rgba(8,12,26,.94)); --line:rgba(126,220,255,.2); --rad:14px; }
@@ -41,6 +42,21 @@
   #muteBtn{ position:fixed; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:50; width:40px; height:40px; display:grid; place-items:center;
     border-radius:12px; cursor:pointer; color:#cfe2f7; background:rgba(10,16,30,.66); border:1px solid rgba(126,220,255,.24); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
   #muteBtn svg{ width:20px; height:20px; }
+  /* 言語: 押すと 日本語/한국어 の一覧が開いて選ぶ（2026-12-02 韓国語版） */
+  #langBtn{ position:fixed; top:calc(10px + env(safe-area-inset-top)); right:60px; z-index:50; height:40px; padding:0 9px; display:none; align-items:center; justify-content:center; white-space:nowrap; gap:4px;
+    border-radius:12px; cursor:pointer; color:#cfe2f7; font:700 12px "Exo 2","Gothic A1",sans-serif; background:rgba(10,16,30,.66); border:1px solid rgba(126,220,255,.24); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  #langBtn svg{ width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; flex:none; }
+  #langBtn::after{ content:''; border:4px solid transparent; border-top:5px solid currentColor; border-bottom:0; opacity:.8; }
+  #langMenu{ position:fixed; z-index:70; display:flex; flex-direction:column; min-width:132px; background:rgba(10,16,30,.97); border:1px solid rgba(126,220,255,.35); border-radius:10px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.5); }
+  #langMenu[hidden]{ display:none!important; }
+  #langMenu button{ height:44px; padding:0 16px; text-align:left; font:700 15px "Gothic A1","DotGothic16",sans-serif; color:#cfe2f7; background:none; border:0; cursor:pointer; }
+  #langMenu button+button{ border-top:1px solid rgba(126,220,255,.15); }
+  #langMenu button[aria-checked="true"]{ background:rgba(126,220,255,.14); color:#fff; }
+  #langMenu button[aria-checked="true"]::before{ content:''; display:inline-block; width:6px; height:6px; margin:0 10px 2px -6px; border-radius:50%; background:currentColor; }
+  :root:lang(ko) body{ word-break:keep-all; font-family:"DotGothic16","Exo 2","Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif; }
+  :root:lang(ko) #logo, :root:lang(ko) .start, :root:lang(ko) .ghost, :root:lang(ko) .best, :root:lang(ko) .coinline, :root:lang(ko) .skinchip{ font-family:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif; font-weight:900; }
+  :root:lang(ko) #logo{ letter-spacing:0; }
+  :root:lang(ko) .howrow{ font-family:"Gothic A1","Apple SD Gothic Neo",sans-serif; font-weight:700; }
   #overlay{ position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center; text-align:center; overflow:auto; padding:16px;
     background:radial-gradient(130% 130% at 50% 26%, rgba(12,20,40,.42), rgba(4,7,16,.66)); }
   #overlay::after{ content:""; position:absolute; inset:0; pointer-events:none; opacity:.3; background:repeating-linear-gradient(0deg,#0000 0 2px,#0000000d 2px 3px); }
@@ -123,19 +139,21 @@
 </head>
 <body>
 <div id="stage"><canvas id="cv"></canvas><canvas id="ui"></canvas></div>
-<div id="rotate"><div class="phone"></div><h2 style="font-family:'Press Start 2P';color:#fff;font-size:13px;letter-spacing:2px">ROTATE</h2><p>縦画面でプレイしてください</p></div>
+<div id="rotate"><div class="phone"></div><h2 style="font-family:'Press Start 2P';color:#fff;font-size:13px;letter-spacing:2px">ROTATE</h2><p id="rotMsg">縦画面でプレイしてください</p></div>
 <button id="muteBtn" aria-label="sound"></button>
+<button id="langBtn" aria-label="Language" aria-haspopup="true" aria-expanded="false"></button>
+<div id="langMenu" role="menu" hidden><button type="button" role="menuitemradio" data-l="ja">日本語</button><button type="button" role="menuitemradio" data-l="ko">한국어</button></div>
 <div id="overlay"><button id="homeBtn" class="homeIcon" aria-label="タイトルへ" style="display:none"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg></button><div class="inner">
   <div class="tagline" id="tagline">DRAW &amp; BOUNCE</div>
-  <div id="logo">えがけ！<span class="b">トランポリン</span><span class="on">DRAW BOUNCE</span></div>
+  <div id="logo"><span id="logoA">えがけ！</span><span class="b" id="logoB">トランポリン</span><span class="on">DRAW BOUNCE</span></div>
   <div id="resTitle"></div>
   <div id="resSub"></div>
   <div id="opts">
     <div class="best" id="bestLine"></div>
     <div class="howlist" id="howlist">
-      <div class="howrow"><span class="ic" id="icDraw"></span><span>画面を<b>なぞって</b>トランポリンを描く（<b>最新2本</b>・各<b>2回</b>踏むと壊れる）</span></div>
-      <div class="howrow"><span class="ic" id="icUp"></span><span>落ちてくるキャラを<b>跳ね上げて</b>、できるだけ<b>高く</b>登れ！</span></div>
-      <div class="howrow"><span class="ic" id="icSpike"></span><span><b>トゲ・ノコギリ</b>に当たる／<b>画面下に落ちる</b>とミス。<b>インク</b>は時間で自動回復（バケツで一気に補充）</span></div>
+      <div class="howrow"><span class="ic" id="icDraw"></span><span id="how1">画面を<b>なぞって</b>トランポリンを描く（<b>最新2本</b>・各<b>2回</b>踏むと壊れる）</span></div>
+      <div class="howrow"><span class="ic" id="icUp"></span><span id="how2">落ちてくるキャラを<b>跳ね上げて</b>、できるだけ<b>高く</b>登れ！</span></div>
+      <div class="howrow"><span class="ic" id="icSpike"></span><span id="how3"><b>トゲ・ノコギリ</b>に当たる／<b>画面下に落ちる</b>とミス。<b>インク</b>は時間で自動回復（バケツで一気に補充）</span></div>
     </div>
     <div class="coinline" id="coinLine"></div>
     <div class="skins" id="skinRow"></div>
@@ -170,6 +188,18 @@ const M_PER_PX=1/28;   // height -> meters
 /* ---------- save ---------- */
 const SK='trampoline_save_v1'; let save={best:0,coins:0,skin:0}; try{const s=JSON.parse(localStorage.getItem(SK)); if(s)save=Object.assign(save,s);}catch(e){}
 function persist(){ try{localStorage.setItem(SK,JSON.stringify(save));}catch(e){} }
+/* ---------- 言語（ja / ko）: ?lang= → 保存値 → 端末の言語。韓国語版 2026-12-02 ---------- */
+const LANG_LABEL={ja:'JA',ko:'한국'};
+let lang=(()=>{ try{ const q=new URLSearchParams(location.search).get('lang'); if(q==='ko'||q==='ja')return q; const v=localStorage.getItem('db_lang'); if(v==='ko'||v==='ja')return v; }catch(e){} return (navigator.language||'ja').toLowerCase().indexOf('ko')===0?'ko':'ja'; })();
+const TX={
+  ja:{ title:'えがけ！トランポリン — そらをめざせ', rot:'縦画面でプレイしてください', homeAria:'タイトルへ', xAria:'Xでポスト', logoA:'えがけ！', logoB:'トランポリン',
+    how1:'画面を<b>なぞって</b>トランポリンを描く（<b>最新2本</b>・各<b>2回</b>踏むと壊れる）', how2:'落ちてくるキャラを<b>跳ね上げて</b>、できるだけ<b>高く</b>登れ！', how3:'<b>トゲ・ノコギリ</b>に当たる／<b>画面下に落ちる</b>とミス。<b>インク</b>は時間で自動回復（バケツで一気に補充）',
+    start:'スタート', again:'もう一度', bestRec:'ベスト記録 ', bestNew:'★ ベスト更新！', best:'ベスト ', combo:'最高コンボ x', coinsGot:n=>'＋'+n+' コイン', coin:'コイン  ', skins:['クラシック','サクラ','リーフ','ゴールド'], post:m=>'えがけ！トランポリンで '+m+' m 登った！ #DrawBounce' },
+  ko:{ title:'그려라! 트램펄린 — 하늘을 향해', rot:'세로 화면으로 플레이해 주세요', homeAria:'타이틀로', xAria:'X에 포스트', logoA:'그려라!', logoB:'트램펄린',
+    how1:'화면을 <b>문질러서</b> 트램펄린을 그린다 (<b>최신 2개</b>, 각각 <b>2번</b> 밟으면 부서진다)', how2:'떨어지는 캐릭터를 <b>튕겨 올려서</b> 최대한 <b>높이</b> 올라가라!', how3:'<b>가시·톱날</b>에 닿거나 <b>화면 아래로 떨어지면</b> 실패. <b>잉크</b>는 시간이 지나면 저절로 찬다 (양동이로 한꺼번에 보충)',
+    start:'시작', again:'다시 한 번', bestRec:'최고 기록 ', bestNew:'★ 최고 기록 갱신!', best:'최고 ', combo:'최고 콤보 x', coinsGot:n=>'+'+n+' 코인', coin:'코인  ', skins:['클래식','벚꽃','리프','골드'], post:m=>'그려라! 트램펄린으로 '+m+' m 올랐다! #DrawBounce' }
+};
+const T=()=>TX[lang];
 const SKINS=[{n:'クラシック',acc:'#e84855',tr:'#7edcff',cost:0},{n:'サクラ',acc:'#ff7fa8',tr:'#ff9ed6',cost:30},{n:'リーフ',acc:'#7be0a0',tr:'#8ef0b0',cost:90},{n:'ゴールド',acc:'#ffd24a',tr:'#ffe07a',cost:200}];
 function skin(){ return SKINS[save.skin]||SKINS[0]; }
 
@@ -489,23 +519,36 @@ const ovEl=document.getElementById('overlay'),taglineEl=document.getElementById(
   howlistEl=document.getElementById('howlist'),optsEl=document.getElementById('opts'),resTitleEl=document.getElementById('resTitle'),resSubEl=document.getElementById('resSub'),
   startBtn=document.getElementById('startBtn'),homeBtn=document.getElementById('homeBtn'),bestLine=document.getElementById('bestLine'),
   coinLine=document.getElementById('coinLine'),skinRow=document.getElementById('skinRow');
-function renderSkins(){ coinLine.textContent='コイン  '+save.coins; skinRow.innerHTML='';
+function renderSkins(){ coinLine.textContent=T().coin+save.coins; skinRow.innerHTML='';
   SKINS.forEach((s,i)=>{ const unlocked=save.coins>=s.cost||i===0; const d=document.createElement('div'); d.className='skinchip'+(save.skin===i?' on':'')+(unlocked?'':' lock');
-    d.innerHTML='<span class="dot" style="background:'+s.acc+'"></span>'+(unlocked?s.n:s.cost+'C');
+    d.innerHTML='<span class="dot" style="background:'+s.acc+'"></span>'+(unlocked?T().skins[i]:s.cost+'C');
     d.onclick=()=>{ if(save.coins>=s.cost||i===0){ save.skin=i; persist(); renderSkins(); } }; skinRow.appendChild(d); }); }
 function showHome(){ ovEl.classList.remove('result'); playing=false; dead=false; stopBGM(); ovEl.classList.remove('hide'); taglineEl.style.display=''; logoEl.style.display=''; optsEl.style.display='flex'; howlistEl.style.display='flex';
-  resTitleEl.style.display='none'; resSubEl.style.display='none'; homeBtn.style.display='none'; startBtn.textContent='スタート'; bestLine.textContent='ベスト記録 '+save.best+' m'; renderSkins(); }
-function startGame(){ ovEl.classList.remove('result'); actx(); fitCanvas(); resetWorld(); playing=true; drawing=false; ovEl.classList.add('hide'); optsEl.style.display='none'; startBGM(); if(window.TM)TM.start(); }
-function endGame(m,best){ if(window.TM)TM.end(m,false); ovEl.classList.add('result'); stopBGM(); ovEl.classList.remove('hide'); taglineEl.style.display=''; logoEl.style.display='none'; howlistEl.style.display='none'; optsEl.style.display='none';
+  resTitleEl.style.display='none'; resSubEl.style.display='none'; homeBtn.style.display='none'; startBtn.textContent=T().start; bestLine.textContent=T().bestRec+save.best+' m'; renderSkins(); langBtn.style.display='inline-flex'; }
+function startGame(){ langBtn.style.display='none'; langMenu(false); ovEl.classList.remove('result'); actx(); fitCanvas(); resetWorld(); playing=true; drawing=false; ovEl.classList.add('hide'); optsEl.style.display='none'; startBGM(); if(window.TM)TM.start(); }
+function endGame(m,best){ langBtn.style.display='none'; if(window.TM)TM.end(m,false); ovEl.classList.add('result'); stopBGM(); ovEl.classList.remove('hide'); taglineEl.style.display=''; logoEl.style.display='none'; howlistEl.style.display='none'; optsEl.style.display='none';
   resTitleEl.style.display='block'; resSubEl.style.display='block'; resTitleEl.textContent=m+' m';
   const pct=save.best>0?Math.min(100,m/save.best*100):100;
-  resSubEl.innerHTML=(best?'<b style="color:#ffd76a">★ ベスト更新！</b>':('ベスト '+save.best+' m'))+'<div class="bar"><div class="barfill" style="width:'+pct+'%"></div></div>'+(comboBest>=4?('<div style="color:#ffd24a;margin-top:6px;font-size:12px">最高コンボ x'+comboBest+'</div>'):'')+(runCoins>0?('<div style="color:#ffd24a;margin-top:5px;font-size:13px">＋'+runCoins+' コイン</div>'):'');
-  if(best)sfxBest(); startBtn.textContent='もう一度'; homeBtn.style.display=''; document.getElementById('bX').href='https://x.com/intent/post?text='+encodeURIComponent('えがけ！トランポリンで '+m+' m 登った！ #DrawBounce')+'&url='+encodeURIComponent('https://tom3games.com/play/draw-bounce/');
+  resSubEl.innerHTML=(best?'<b style="color:#ffd76a">'+T().bestNew+'</b>':(T().best+save.best+' m'))+'<div class="bar"><div class="barfill" style="width:'+pct+'%"></div></div>'+(comboBest>=4?('<div style="color:#ffd24a;margin-top:6px;font-size:12px">'+T().combo+comboBest+'</div>'):'')+(runCoins>0?('<div style="color:#ffd24a;margin-top:5px;font-size:13px">'+T().coinsGot(runCoins)+'</div>'):'');
+  if(best)sfxBest(); startBtn.textContent=T().again; homeBtn.style.display=''; document.getElementById('bX').href='https://x.com/intent/post?text='+encodeURIComponent(T().post(m))+'&url='+encodeURIComponent('https://tom3games.com/play/draw-bounce/');
 }
 startBtn.onclick=startGame; homeBtn.onclick=showHome; document.getElementById('bX').onclick=()=>{ if(window.TM)TM.share('x') };
 document.getElementById('icDraw').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19h13" stroke="#7edcff" stroke-width="2.2"/><path d="M5 22h11" stroke="#4f7fa6" stroke-width="2"/><path d="M15 5l3 3-8 8-3 0 0-3z" stroke="#cfe8ff" stroke-width="1.6"/></svg>';
 document.getElementById('icUp').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="#7be0a0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V6"/><path d="M6 11l6-6 6 6"/></svg>';
 document.getElementById('icSpike').innerHTML='<svg viewBox="0 0 24 24" fill="#ff7f93" stroke="none"><path d="M3 20l4-12 4 12zM13 20l4-12 4 12z"/></svg>';
+const langBtn=document.getElementById('langBtn'), langMenuEl=document.getElementById('langMenu');
+const LANG_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>';
+function langMenu(open){ langMenuEl.hidden=!open; langBtn.setAttribute('aria-expanded',String(open)); if(!open)return; const r=langBtn.getBoundingClientRect(),mh=langMenuEl.offsetHeight,mw=langMenuEl.offsetWidth; let top=r.bottom+6; if(top+mh>innerHeight-4)top=Math.max(4,r.top-mh-6); langMenuEl.style.top=Math.round(top)+'px'; langMenuEl.style.left=Math.round(Math.max(4,Math.min(innerWidth-mw-4,r.right-mw)))+'px'; }
+function applyLang(){ const t=T(); document.documentElement.lang=lang; document.title=t.title;
+  document.getElementById('logoA').textContent=t.logoA; document.getElementById('logoB').textContent=t.logoB;
+  ['how1','how2','how3'].forEach(k=>{ document.getElementById(k).innerHTML=t[k]; });
+  document.getElementById('rotMsg').textContent=t.rot; homeBtn.setAttribute('aria-label',t.homeAria); document.getElementById('bX').setAttribute('aria-label',t.xAria);
+  langBtn.innerHTML=LANG_ICON+LANG_LABEL[lang]; langMenuEl.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.l===lang)));
+  if(lang==='ko'&&document.fonts&&document.fonts.load) document.fonts.load('900 30px "Gothic A1"','가').catch(()=>{});
+  if(ovEl.classList.contains('result')){ startBtn.textContent=t.again; } else if(!playing){ showHome(); } }
+langBtn.addEventListener('click',e=>{ e.stopPropagation(); langMenu(langMenuEl.hidden); });
+langMenuEl.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); langMenu(false); lang=b.dataset.l; try{localStorage.setItem('db_lang',lang);}catch(err){} applyLang(); }));
+for(const ev of ['pointerdown','mousedown','touchstart','click']) document.addEventListener(ev,e=>{ if(langMenuEl.hidden||e.target.closest('#langMenu,#langBtn'))return; if(e.type==='click')langMenu(false); e.preventDefault(); e.stopPropagation(); },{capture:true,passive:false});
 const muteBtn=document.getElementById('muteBtn');
 const ICON_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8 8 0 0 1 0 12"/></svg>';
 const ICON_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke="none"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
@@ -514,10 +557,10 @@ muteBtn.onclick=()=>{ actx(); setMuted(!muted); refreshMute(); }; refreshMute();
 function checkRotate(){ document.getElementById('rotate').classList.toggle('show', window.innerWidth>window.innerHeight && 'ontouchstart' in window); }
 window.addEventListener('orientationchange',()=>setTimeout(()=>{fitCanvas();checkRotate();},200));
 if(document.fonts&&document.fonts.load){ document.fonts.load('30px "Press Start 2P"'); document.fonts.load('20px "DotGothic16"'); }
-fitCanvas(); checkRotate(); showHome(); loop(); window.__jsUp=true; window.__dbReady=true;
+fitCanvas(); checkRotate(); applyLang(); showHome(); loop(); window.__jsUp=true; window.__dbReady=true;
 </script>
 <script src="tm.js?v=2" data-game="draw-bounce"></script>
-<script src="support.js?v=5" data-again="startBtn" data-ja="アイス" data-en="an ice cream"></script>
-<script src="app.js?v=1" data-url="https://apps.apple.com/jp/app/id6787810613" data-again="startBtn"></script>
+<script src="support.js?v=6" data-again="startBtn" data-ja="アイス" data-en="an ice cream" data-ko="아이스크림"></script>
+<script src="app.js?v=2" data-url="https://apps.apple.com/jp/app/id6787810613" data-again="startBtn"></script>
 </body>
 </html>

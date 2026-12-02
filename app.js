@@ -21,8 +21,9 @@
   a.addEventListener('click', function () { if (window.TM && TM.app) TM.app() })
 
   function setText() {
-    var jp = byHtml ? document.documentElement.lang === 'ja' : (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim())
-    label.textContent = jp ? 'iPhoneアプリ版をダウンロード' : 'Get the iPhone app'
+    var kr = /[\uac00-\ud7a3]/.test(again.textContent)
+    var jp = !kr && (byHtml ? document.documentElement.lang === 'ja' : (/[ぁ-んァ-ヶ一-龠]/.test(again.textContent) || !again.textContent.trim()))
+    label.textContent = kr ? 'iPhone 앱 버전 다운로드' : jp ? 'iPhoneアプリ版をダウンロード' : 'Get the iPhone app'
   }
   setText()
   new MutationObserver(setText).observe(again, { childList: true, characterData: true, subtree: true })
